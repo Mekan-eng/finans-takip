@@ -1,0 +1,19 @@
+{
+  "name": "FinansAkış - Ortak Kasa",
+  "short_name": "FinansAkış",
+  "description": "Günlük Gelir, Gider ve Ortak Kasa Takip Uygulaması",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2845/2845812.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
