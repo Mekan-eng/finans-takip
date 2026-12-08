@@ -65,6 +65,52 @@
 </head>
 <body class="bg-darkbg text-zinc-100 min-h-screen pb-24 lg:pb-10 selection:bg-indigo-500/30 selection:text-indigo-200">
 
+    <!-- ========================================== -->
+    <!-- GİRİŞ EKRANI (ORTAK KASA GİRİŞİ)           -->
+    <!-- ========================================== -->
+    <div id="loginScreen" class="fixed inset-0 z-50 bg-darkbg flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-cardbg border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center mx-auto shadow-lg shadow-indigo-500/25">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                </div>
+                <h1 class="text-2xl font-bold text-white tracking-tight">Finans<span class="text-cyan-400">Akış</span></h1>
+                <p class="text-xs sm:text-sm text-zinc-400">Ortak Kasa Girişi — Bulut Senkronizasyonu</p>
+            </div>
+
+            <!-- Oturum Kontrol Yükleniyor Durumu -->
+            <div id="authLoadingState" class="py-6 text-center space-y-3">
+                <div class="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                <p class="text-xs text-zinc-400">Bulut oturumu kontrol ediliyor...</p>
+            </div>
+
+            <!-- Giriş Formu -->
+            <form id="loginForm" class="hidden space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">E-posta Adresi</label>
+                    <input type="email" id="loginEmail" required autocomplete="email" placeholder="ornek@email.com"
+                        class="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-zinc-400 mb-1.5">Şifre</label>
+                    <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••"
+                        class="w-full bg-zinc-950 border border-zinc-800 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 rounded-xl px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none transition">
+                </div>
+
+                <!-- Hata Mesajı Alanı -->
+                <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs leading-relaxed"></div>
+
+                <button type="submit" id="btnLoginSubmit"
+                    class="w-full py-3.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 active:scale-[0.99] transition shadow-lg shadow-indigo-600/20">
+                    Giriş Yap
+                </button>
+                <p class="text-[11px] text-zinc-500 text-center">
+                    Oturumunuz cihazınızda açık kalır; her açılışta tekrar şifre girmeniz gerekmez.
+                </p>
+            </form>
+        </div>
+    </div>
+
     <!-- 7 Günlük Yedekleme Hatırlatma Şeridi -->
     <div id="backupReminderBanner" class="hidden bg-amber-500/15 border-b border-amber-500/30 text-amber-200 px-4 py-2.5 text-xs sm:text-sm">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -109,6 +155,9 @@
                     <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                     <span id="syncText" class="text-zinc-300 hidden sm:inline">Bağlanıyor...</span>
                     <span class="text-zinc-400 sm:hidden">Bulut</span>
+                </button>
+                <button onclick="handleLogout()" title="Çıkış Yap" class="p-2 rounded-xl bg-zinc-900 hover:bg-rose-500/15 hover:text-rose-400 border border-zinc-800 text-zinc-400 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                 </button>
             </div>
         </div>
@@ -235,6 +284,16 @@
                                 class="w-full bg-zinc-950 border border-zinc-800 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
                                 <!-- JS ile doldurulacak -->
                             </select>
+                        </div>
+
+                        <!-- Ekleyen (Kişi) Seçici -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-400 mb-1.5">Ekleyen</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="setPerson('Mekan')" data-person="Mekan" class="person-pill py-2 rounded-xl text-xs font-semibold border transition bg-cyan-500/20 text-cyan-300 border-cyan-500/40">Mekan</button>
+                                <button type="button" onclick="setPerson('Eşim')" data-person="Eşim" class="person-pill py-2 rounded-xl text-xs font-semibold border transition bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white">Eşim</button>
+                                <button type="button" onclick="setPerson('Ortak')" data-person="Ortak" class="person-pill py-2 rounded-xl text-xs font-semibold border transition bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white">Ortak</button>
+                            </div>
                         </div>
 
                         <!-- Not / Açıklama -->
@@ -443,11 +502,22 @@
 
                 <!-- Kategori Filtresi ve Filtrelenmiş Özet -->
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800/80 text-xs">
-                    <div class="flex items-center gap-2">
-                        <span class="text-zinc-400">Kategori:</span>
-                        <select id="filterCategory" onchange="renderTransactionsTable()" class="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1 text-xs text-white outline-none">
-                            <option value="all">Tümü</option>
-                        </select>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-zinc-400">Kategori:</span>
+                            <select id="filterCategory" onchange="renderTransactionsTable()" class="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1 text-xs text-white outline-none">
+                                <option value="all">Tümü</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-zinc-400">Ekleyen:</span>
+                            <select id="filterPerson" onchange="renderTransactionsTable()" class="bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1 text-xs text-white outline-none">
+                                <option value="all">Tümü</option>
+                                <option value="Mekan">Mekan</option>
+                                <option value="Eşim">Eşim</option>
+                                <option value="Ortak">Ortak</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="flex items-center gap-4">
                         <span class="text-zinc-400">Kayıt: <strong id="filteredCount" class="text-white">0</strong></span>
@@ -548,12 +618,17 @@
                 <!-- Tehlikeli Bölge: Verileri Sıfırla -->
                 <div class="lg:col-span-2 bg-rose-950/20 border border-rose-900/40 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h3 class="text-sm font-semibold text-rose-400">Tüm Verileri Temizle</h3>
-                        <p class="text-xs text-zinc-400">Tüm gelir ve gider kayıtlarınızı kalıcı olarak siler. İşlem öncesi yedek almanız önerilir.</p>
+                        <h3 class="text-sm font-semibold text-rose-400">Tüm Verileri Temizle & Oturum</h3>
+                        <p class="text-xs text-zinc-400">Ortak kasadaki tüm kayıtları sıfırlayabilir veya bu cihazdan çıkış yapabilirsiniz.</p>
                     </div>
-                    <button onclick="openClearDataModal()" class="px-4 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition">
-                        Verileri Sıfırla
-                    </button>
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="handleLogout()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">
+                            Çıkış Yap
+                        </button>
+                        <button onclick="openClearDataModal()" class="px-4 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition">
+                            Verileri Sıfırla
+                        </button>
+                    </div>
                 </div>
 
             </div>
@@ -612,6 +687,11 @@
                     </select>
                 </div>
                 <select id="editCategory" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white outline-none"></select>
+                <select id="editPerson" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                    <option value="Mekan">Ekleyen: Mekan</option>
+                    <option value="Eşim">Ekleyen: Eşim</option>
+                    <option value="Ortak">Ekleyen: Ortak</option>
+                </select>
                 <input type="text" id="editNote" maxlength="120" placeholder="Not..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-white outline-none">
                 <div class="flex gap-2 pt-2">
                     <button type="button" onclick="closeModal('editModal')" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium">İptal</button>
@@ -671,15 +751,22 @@
                     <span class="text-zinc-400">Durum:</span>
                     <span id="modalSyncStatus" class="font-semibold text-emerald-400">Aktif</span>
                 </div>
+                <div class="flex justify-between">
+                    <span class="text-zinc-400">Hesap:</span>
+                    <span id="modalUserEmail" class="font-medium text-white">-</span>
+                </div>
                 <div class="flex flex-col gap-1">
                     <span class="text-zinc-400">Kullanıcı Kimliği (UID):</span>
                     <code id="modalUserId" class="bg-zinc-900 px-2 py-1 rounded text-[11px] text-cyan-300 break-all">Yükleniyor...</code>
                 </div>
             </div>
             <p class="text-xs text-zinc-400 leading-relaxed">
-                Verileriniz bulutta güvenle saklanır ve cihazlarınız arasında gerçek zamanlı olarak eşitlenir. Ayrıca Ayarlar sekmesinden dilediğiniz zaman .json yedeği alabilirsiniz.
+                Ortak kasa verileriniz Firebase Bulut üzerinde anlık olarak eşitlenir. Sen veya eşin bir işlem eklediğinde tüm cihazlarda 1 saniye içinde güncellenir.
             </p>
-            <button onclick="closeModal('accountModal')" class="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-medium">Kapat</button>
+            <div class="flex gap-2">
+                <button onclick="handleLogout()" class="flex-1 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 text-sm font-semibold">Çıkış Yap</button>
+                <button onclick="closeModal('accountModal')" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-medium">Kapat</button>
+            </div>
         </div>
     </div>
 
@@ -695,8 +782,19 @@
     <!-- ========================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Kullanıcının Özel Firebase Yapılandırması
+        const firebaseConfig = {
+            apiKey: "AIzaSyDBBaO692gAN4fl6aDZBggxggopedKLNgA",
+            authDomain: "finans-takip-35a44.firebaseapp.com",
+            projectId: "finans-takip-35a44",
+            storageBucket: "finans-takip-35a44.firebasestorage.app",
+            messagingSenderId: "502079628862",
+            appId: "1:502079628862:web:8b51c83b986ca93b5ed36f",
+            measurementId: "G-VQ1XDEBP2J"
+        };
 
         // Varsayılan Kategoriler
         const DEFAULT_INCOME_CATEGORIES = [
@@ -707,11 +805,13 @@
         ];
 
         // Uygulama Durumu (State)
-        let db = null;
-        let auth = null;
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
         let currentUser = null;
-        let isCloudActive = false;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'finans-akis-default';
+        let unsubscribeTx = null;
+        let unsubscribeSettings = null;
 
         let transactions = [];
         let settings = {
@@ -722,9 +822,18 @@
         };
 
         let currentFormType = 'income';
+        let currentPerson = 'Mekan';
         let comparePeriod = 'daily';
         let categoryChartType = 'income';
         let pendingDeleteId = null;
+
+        // Son seçilen kişiyi güvenli şekilde hatırla
+        try {
+            const savedPerson = window.localStorage.getItem('finansakis_last_person');
+            if (savedPerson && ['Mekan', 'Eşim', 'Ortak'].includes(savedPerson)) {
+                currentPerson = savedPerson;
+            }
+        } catch (e) {}
 
         // Chart.js Referansları
         let chartIncomeExpense = null;
@@ -771,60 +880,112 @@
             }, 3000);
         }
 
-        // Firebase Başlatma
-        async function initFirebase() {
+        // Ekleyen (Kişi) Seçimi
+        window.setPerson = function(person) {
+            currentPerson = person;
+            try { window.localStorage.setItem('finansakis_last_person', person); } catch (e) {}
+            document.querySelectorAll('.person-pill').forEach(btn => {
+                if (btn.dataset.person === person) {
+                    btn.className = 'person-pill py-2 rounded-xl text-xs font-semibold border transition bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+                } else {
+                    btn.className = 'person-pill py-2 rounded-xl text-xs font-semibold border transition bg-zinc-950 text-zinc-400 border-zinc-800 hover:text-white';
+                }
+            });
+        };
+
+        // Giriş Formu İşlemi
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errBox = document.getElementById('loginErrorBox');
+            const submitBtn = document.getElementById('btnLoginSubmit');
+
+            errBox.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Giriş yapılıyor...';
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast("Ortak kasaya giriş yapıldı!");
+            } catch (err) {
+                let msg = "Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.";
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                    msg = "E-posta adresi veya şifre hatalı.";
+                } else if (err.code === 'auth/invalid-email') {
+                    msg = "Geçersiz e-posta adresi formatı.";
+                } else if (err.code === 'auth/too-many-requests') {
+                    msg = "Çok fazla başarısız deneme yapıldı. Lütfen biraz bekleyin.";
+                } else if (err.code === 'auth/network-request-failed') {
+                    msg = "İnternet bağlantınızı kontrol edin.";
+                }
+                errBox.textContent = msg;
+                errBox.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Giriş Yap';
+            }
+        });
+
+        // Çıkış Yapma İşlemi
+        window.handleLogout = async function() {
+            try {
+                if (unsubscribeTx) { unsubscribeTx(); unsubscribeTx = null; }
+                if (unsubscribeSettings) { unsubscribeSettings(); unsubscribeSettings = null; }
+                await signOut(auth);
+                closeModal('accountModal');
+                showToast("Oturum kapatıldı.", "info");
+            } catch (err) {
+                showToast("Çıkış yapılırken hata oluştu.", "error");
+            }
+        };
+
+        // Firebase Oturum Dinleyicisi
+        function initFirebaseAuth() {
+            const loginScreen = document.getElementById('loginScreen');
+            const authLoading = document.getElementById('authLoadingState');
+            const loginForm = document.getElementById('loginForm');
             const syncDot = document.getElementById('syncDot');
             const syncText = document.getElementById('syncText');
             const modalStatus = document.getElementById('modalSyncStatus');
+            const modalEmail = document.getElementById('modalUserEmail');
             const modalUid = document.getElementById('modalUserId');
 
-            try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    throw new Error("Bulut yapılandırması bulunamadı, oturum içi modda çalışılıyor.");
-                }
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                auth = getAuth(app);
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    currentUser = user;
+                    loginScreen.classList.add('hidden');
+                    syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                    syncText.textContent = 'Bulut Senkronize';
+                    modalStatus.textContent = 'Bulut Senkronize (Ortak Kasa)';
+                    modalStatus.className = 'font-semibold text-emerald-400';
+                    modalEmail.textContent = user.email || 'Ortak Hesap';
+                    modalUid.textContent = user.uid;
 
-                // KURAL 3: Önce kimlik doğrulama
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
+                    subscribeToSharedData();
                 } else {
-                    await signInAnonymously(auth);
+                    currentUser = null;
+                    transactions = [];
+                    if (unsubscribeTx) { unsubscribeTx(); unsubscribeTx = null; }
+                    if (unsubscribeSettings) { unsubscribeSettings(); unsubscribeSettings = null; }
+
+                    authLoading.classList.add('hidden');
+                    loginForm.classList.remove('hidden');
+                    loginScreen.classList.remove('hidden');
+
+                    syncDot.className = 'w-2 h-2 rounded-full bg-zinc-500';
+                    syncText.textContent = 'Giriş Gerekli';
                 }
-
-                onAuthStateChanged(auth, (user) => {
-                    if (user) {
-                        currentUser = user;
-                        isCloudActive = true;
-                        syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                        syncText.textContent = 'Bulut Senkronize';
-                        modalStatus.textContent = 'Bulut Senkronizasyonu Aktif';
-                        modalStatus.className = 'font-semibold text-emerald-400';
-                        modalUid.textContent = user.uid;
-
-                        subscribeToData(user.uid);
-                    }
-                });
-            } catch (err) {
-                console.warn("Firebase başlatılamadı (Yerel/Oturum modu):", err.message);
-                syncDot.className = 'w-2 h-2 rounded-full bg-cyan-400';
-                syncText.textContent = 'Oturum Modu';
-                modalStatus.textContent = 'Oturum Modu (JSON Yedek Önerilir)';
-                modalStatus.className = 'font-semibold text-cyan-400';
-                modalUid.textContent = 'Yerel Oturum';
-                refreshAllUI();
-            }
+            });
         }
 
-        // Firestore Dinleyicileri (KURAL 1 & KURAL 2'ye tam uyumlu)
-        function subscribeToData(uid) {
-            if (!db || !uid) return;
+        // Ortak Kasa Firestore Dinleyicileri
+        function subscribeToSharedData() {
+            if (!currentUser) return;
 
-            // 1. İşlemleri Dinle
-            const txCol = collection(db, 'artifacts', appId, 'users', uid, 'transactions');
-            onSnapshot(txCol, (snapshot) => {
+            // 1. Ortak İşlemleri Dinle (transactions koleksiyonu)
+            const txCol = collection(db, 'transactions');
+            unsubscribeTx = onSnapshot(txCol, (snapshot) => {
                 transactions = [];
                 snapshot.forEach((docSnap) => {
                     transactions.push({ id: docSnap.id, ...docSnap.data() });
@@ -837,12 +998,12 @@
                 refreshAllUI();
             }, (error) => {
                 console.error("İşlemler dinlenirken hata:", error);
-                showToast("Bulut verileri okunamadı.", "error");
+                showToast("Bulut verileri okunamadı. Güvenlik kurallarını kontrol edin.", "error");
             });
 
-            // 2. Ayarları Dinle
-            const settingsDoc = doc(db, 'artifacts', appId, 'users', uid, 'settings', 'preferences');
-            onSnapshot(settingsDoc, (docSnap) => {
+            // 2. Ortak Ayarları Dinle (settings/sharedConfig dokümanı)
+            const settingsDoc = doc(db, 'settings', 'sharedConfig');
+            unsubscribeSettings = onSnapshot(settingsDoc, (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
                     settings = {
@@ -859,16 +1020,15 @@
             });
         }
 
-        // Ayarları Buluta Kaydet
+        // Ortak Ayarları Buluta Kaydet
         async function persistSettings() {
-            if (isCloudActive && db && currentUser) {
-                try {
-                    const settingsDoc = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'preferences');
-                    await setDoc(settingsDoc, settings, { merge: true });
-                } catch (err) {
-                    console.error("Ayarlar kaydedilemedi:", err);
-                    showToast("Ayarlar buluta kaydedilemedi.", "error");
-                }
+            if (!currentUser) return;
+            try {
+                const settingsDoc = doc(db, 'settings', 'sharedConfig');
+                await setDoc(settingsDoc, settings, { merge: true });
+            } catch (err) {
+                console.error("Ayarlar kaydedilemedi:", err);
+                showToast("Ayarlar buluta kaydedilemedi.", "error");
             }
         }
 
@@ -974,24 +1134,24 @@
                 date: date,
                 channel: channel,
                 category: category,
+                person: currentPerson,
                 note: note,
                 createdAt: Date.now()
             };
 
-            if (isCloudActive && db && currentUser) {
-                try {
-                    const txCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions');
-                    await addDoc(txCol, newTx);
-                    showToast(currentFormType === 'income' ? "Gelir kaydedildi!" : "Gider kaydedildi!");
-                } catch (err) {
-                    console.error("Kayıt hatası:", err);
-                    showToast("Buluta kaydedilirken hata oluştu.", "error");
-                    return;
-                }
-            } else {
-                transactions.unshift({ id: 'local_' + Date.now(), ...newTx });
-                refreshAllUI();
-                showToast("İşlem eklendi (Oturum Modu).");
+            if (!currentUser) {
+                showToast("İşlem eklemek için giriş yapmalısınız.", "error");
+                return;
+            }
+
+            try {
+                const txCol = collection(db, 'transactions');
+                await addDoc(txCol, newTx);
+                showToast(currentFormType === 'income' ? "Gelir ortak kasaya eklendi!" : "Gider ortak kasaya eklendi!");
+            } catch (err) {
+                console.error("Kayıt hatası:", err);
+                showToast("Buluta kaydedilirken hata oluştu.", "error");
+                return;
             }
 
             document.getElementById('inputAmount').value = '';
@@ -1083,6 +1243,7 @@
             const recent = transactions.slice(0, 5);
             container.innerHTML = recent.map(t => {
                 const isInc = t.type === 'income';
+                const personBadge = t.person ? `<span class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[10px] font-medium">${t.person}</span>` : '';
                 return `
                     <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-950/70 border border-zinc-800/70 hover:border-zinc-700 transition">
                         <div class="flex items-center gap-3 min-w-0">
@@ -1090,7 +1251,10 @@
                                 ${isInc ? '+' : '−'}
                             </div>
                             <div class="min-w-0">
-                                <div class="text-xs sm:text-sm font-semibold text-white truncate">${t.category}</div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs sm:text-sm font-semibold text-white truncate">${t.category}</span>
+                                    ${personBadge}
+                                </div>
                                 <div class="text-[11px] text-zinc-400 truncate">${t.date} • ${t.channel}${t.note ? ' • ' + t.note : ''}</div>
                             </div>
                         </div>
@@ -1118,14 +1282,16 @@
             const period = document.getElementById('filterPeriod').value;
             const channel = document.getElementById('filterChannel').value;
             const category = document.getElementById('filterCategory').value;
+            const person = document.getElementById('filterPerson').value;
 
             const now = new Date();
             const filtered = transactions.filter(t => {
                 if (type !== 'all' && t.type !== type) return false;
                 if (channel !== 'all' && t.channel !== channel) return false;
                 if (category !== 'all' && t.category !== category) return false;
+                if (person !== 'all' && (t.person || 'Ortak') !== person) return false;
                 if (search) {
-                    const hay = `${t.category} ${t.note || ''} ${t.channel} ${t.amount}`.toLowerCase();
+                    const hay = `${t.category} ${t.note || ''} ${t.channel} ${t.person || ''} ${t.amount}`.toLowerCase();
                     if (!hay.includes(search)) return false;
                 }
                 if (period !== 'all') {
@@ -1158,11 +1324,12 @@
 
             tbody.innerHTML = filtered.map(t => {
                 const isInc = t.type === 'income';
+                const personBadge = t.person ? `<span class="inline-block ml-1.5 px-1.5 py-0.5 rounded bg-zinc-800 text-cyan-300 text-[10px] font-medium">${t.person}</span>` : '';
                 return `
                     <tr class="hover:bg-zinc-900/60 transition">
                         <td class="py-3 px-4 text-xs text-zinc-300 whitespace-nowrap">${t.date}</td>
                         <td class="py-3 px-4">
-                            <div class="font-medium text-white text-xs sm:text-sm">${t.category}</div>
+                            <div class="font-medium text-white text-xs sm:text-sm flex items-center flex-wrap">${t.category}${personBadge}</div>
                             ${t.note ? `<div class="text-[11px] text-zinc-400 truncate max-w-[200px]">${t.note}</div>` : ''}
                             <div class="text-[10px] text-zinc-500 sm:hidden mt-0.5">${t.channel}</div>
                         </td>
@@ -1192,6 +1359,7 @@
             document.getElementById('editAmount').value = tx.amount;
             document.getElementById('editDate').value = tx.date;
             document.getElementById('editChannel').value = tx.channel;
+            document.getElementById('editPerson').value = tx.person || 'Ortak';
             document.getElementById('editNote').value = tx.note || '';
             populateEditCategories(tx.category);
             document.getElementById('editModal').classList.remove('hidden');
@@ -1207,6 +1375,7 @@
 
         document.getElementById('editForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!currentUser) return;
             const id = document.getElementById('editId').value;
             const updated = {
                 type: document.getElementById('editType').value,
@@ -1214,24 +1383,16 @@
                 date: document.getElementById('editDate').value,
                 channel: document.getElementById('editChannel').value,
                 category: document.getElementById('editCategory').value,
+                person: document.getElementById('editPerson').value,
                 note: document.getElementById('editNote').value.trim()
             };
 
-            if (isCloudActive && db && currentUser) {
-                try {
-                    const txDoc = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', id);
-                    await updateDoc(txDoc, updated);
-                    showToast("Kayıt güncellendi.");
-                } catch (err) {
-                    showToast("Güncelleme hatası.", "error");
-                }
-            } else {
-                const idx = transactions.findIndex(t => t.id === id);
-                if (idx !== -1) {
-                    transactions[idx] = { ...transactions[idx], ...updated };
-                    refreshAllUI();
-                    showToast("Kayıt güncellendi.");
-                }
+            try {
+                const txDoc = doc(db, 'transactions', id);
+                await updateDoc(txDoc, updated);
+                showToast("Kayıt güncellendi.");
+            } catch (err) {
+                showToast("Güncelleme hatası.", "error");
             }
             closeModal('editModal');
         });
@@ -1243,19 +1404,13 @@
         };
 
         document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
-            if (!pendingDeleteId) return;
-            if (isCloudActive && db && currentUser) {
-                try {
-                    const txDoc = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', pendingDeleteId);
-                    await deleteDoc(txDoc);
-                    showToast("Kayıt silindi.");
-                } catch (err) {
-                    showToast("Silme hatası.", "error");
-                }
-            } else {
-                transactions = transactions.filter(t => t.id !== pendingDeleteId);
-                refreshAllUI();
+            if (!pendingDeleteId || !currentUser) return;
+            try {
+                const txDoc = doc(db, 'transactions', pendingDeleteId);
+                await deleteDoc(txDoc);
                 showToast("Kayıt silindi.");
+            } catch (err) {
+                showToast("Silme hatası.", "error");
             }
             pendingDeleteId = null;
             closeModal('deleteModal');
@@ -1533,11 +1688,12 @@
                 showToast("Dışa aktarılacak kayıt bulunmuyor.", "info");
                 return;
             }
-            const headers = ["Tarih", "Tür", "Kategori", "Ödeme Kanalı", "Tutar (TL)", "Not"];
+            const headers = ["Tarih", "Tür", "Kategori", "Ekleyen", "Ödeme Kanalı", "Tutar (TL)", "Not"];
             const rows = transactions.map(t => [
                 t.date,
                 t.type === 'income' ? 'Gelir' : 'Gider',
                 `"${(t.category || '').replace(/"/g, '""')}"`,
+                `"${(t.person || 'Ortak').replace(/"/g, '""')}"`,
                 `"${(t.channel || '').replace(/"/g, '""')}"`,
                 String(t.amount).replace('.', ','),
                 `"${(t.note || '').replace(/"/g, '""')}"`
@@ -1579,7 +1735,7 @@
         // Yedekten Geri Yükleme (.json)
         window.importJSONBackup = function(event) {
             const file = event.target.files[0];
-            if (!file) return;
+            if (!file || !currentUser) return;
 
             const reader = new FileReader();
             reader.onload = async (e) => {
@@ -1599,17 +1755,19 @@
                         await persistSettings();
                     }
 
-                    if (isCloudActive && db && currentUser) {
-                        const txCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions');
-                        for (const item of data.transactions) {
+                    const txCol = collection(db, 'transactions');
+                    const chunkSize = 400;
+                    for (let i = 0; i < data.transactions.length; i += chunkSize) {
+                        const batch = writeBatch(db);
+                        const chunk = data.transactions.slice(i, i + chunkSize);
+                        chunk.forEach(item => {
                             const { id, ...cleanItem } = item;
-                            await addDoc(txCol, cleanItem);
-                        }
-                    } else {
-                        transactions = [...data.transactions, ...transactions];
-                        refreshAllUI();
+                            const newRef = doc(txCol);
+                            batch.set(newRef, cleanItem);
+                        });
+                        await batch.commit();
                     }
-                    showToast(`${data.transactions.length} kayıt başarıyla geri yüklendi!`);
+                    showToast(`${data.transactions.length} kayıt ortak kasaya geri yüklendi!`);
                 } catch (err) {
                     console.error(err);
                     showToast("Yedek dosyası okunamadı.", "error");
@@ -1626,22 +1784,27 @@
         };
 
         window.executeClearAllData = async function() {
+            if (!currentUser) return;
             const val = document.getElementById('clearConfirmInput').value.trim().toUpperCase();
             if (val !== 'SIFIRLA') {
                 showToast('Onaylamak için "SIFIRLA" yazmalısınız.', 'error');
                 return;
             }
-            if (isCloudActive && db && currentUser) {
-                for (const t of transactions) {
-                    const txDoc = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'transactions', t.id);
-                    await deleteDoc(txDoc);
+            try {
+                const chunkSize = 400;
+                for (let i = 0; i < transactions.length; i += chunkSize) {
+                    const batch = writeBatch(db);
+                    const chunk = transactions.slice(i, i + chunkSize);
+                    chunk.forEach(t => {
+                        batch.delete(doc(db, 'transactions', t.id));
+                    });
+                    await batch.commit();
                 }
-            } else {
-                transactions = [];
-                refreshAllUI();
+                closeModal('clearDataModal');
+                showToast("Tüm kayıtlar temizlendi.", "info");
+            } catch (err) {
+                showToast("Temizleme sırasında hata oluştu.", "error");
             }
-            closeModal('clearDataModal');
-            showToast("Tüm kayıtlar temizlendi.", "info");
         };
 
         // Modalları Kapat / Aç
@@ -1656,7 +1819,8 @@
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('inputDate').value = getTodayStr();
             setFormType('income');
-            initFirebase();
+            setPerson(currentPerson);
+            initFirebaseAuth();
         });
     </script>
 </body>
