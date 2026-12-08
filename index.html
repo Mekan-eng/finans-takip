@@ -62,6 +62,10 @@
             cursor: pointer;
         }
     </style>
+<link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body class="bg-darkbg text-zinc-100 min-h-screen pb-24 lg:pb-10 selection:bg-indigo-500/30 selection:text-indigo-200">
 
@@ -1823,5 +1827,12 @@
             initFirebaseAuth();
         });
     </script>
+<script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
