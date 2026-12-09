@@ -1,6 +1,6 @@
 {
   "name": "FinansAkış - Ortak Kasa",
-  "short_name": "FinansAkış",
+  "short_name": "FinansTakip",
   "description": "Günlük Gelir, Gider ve Ortak Kasa Takip Uygulaması",
   "start_url": "./index.html",
   "scope": "./",
